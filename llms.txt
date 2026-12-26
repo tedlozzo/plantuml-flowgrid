@@ -1,0 +1,25 @@
+# FlowGrid
+
+> FlowGrid is a PlantUML library that draws FlowGrid Recipe Notation (FRN): recipes and other processes that turn many inputs into one result, shown as a grid. Rows are ingredients, cells to the right are steps, and a step uses everything directly to its left.
+
+To convert a recipe to FRN: write one `$ingredient` per ingredient, then one `$step` per action in cooking order. List in the third argument the ids that the step uses. An id can be used by one step only. If an ingredient is used twice, write two ingredients with their amounts. Put work without ingredients, such as heating the oven, in `$prep`. End with `$flowgrid()`.
+
+```plantuml
+@startuml
+!include https://raw.githubusercontent.com/tedlozzo/plantuml-flowgrid/main/src/flowgrid.puml
+title Overnight oats
+$ingredient(oats, "50 g rolled oats")
+$ingredient(milk, "150 ml milk")
+$ingredient(berries, "a handful of berries")
+$step(soaked, "stir and chill", "oats, milk", $note="6 h")
+$step(bowl, "top", "soaked, berries")
+$flowgrid()
+@enduml
+```
+
+To read FRN back as instructions: do the `$prep` lines first, then each `$step` in order as "label the inputs (note)". The example reads: stir and chill the oats and milk for 6 h; top with the berries.
+
+## Docs
+
+- [Notation](https://raw.githubusercontent.com/tedlozzo/plantuml-flowgrid/main/docs/notation.md): the full syntax, reading rules and error codes
+- [Examples](https://github.com/tedlozzo/plantuml-flowgrid/tree/main/examples): complete diagrams

@@ -1,0 +1,71 @@
+// Keeps the source, docs, examples and release files in step with each other.
+import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
+import { mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { test } from "node:test";
+import { lint } from "../tools/lint-puml.mjs";
+import { LIBRARY, ROOT, renderBodies, renderFiles } from "../tools/plantuml.mjs";
+import { parseGrid } from "./grid.mjs";
+
+const read = (...path) => readFileSync(join(ROOT, ...path), "utf8");
+const examples = readdirSync(join(ROOT, "examples")).filter((f) => f.endsWith(".puml"));
+
+test("every example renders as a grid", () => {
+  const dir = mkdtempSync(join(tmpdir(), "flowgrid-examples-"));
+  try {
+    renderFiles(
+      examples.map((f) => join(ROOT, "examples", f)),
+      dir,
+    );
+    for (const file of examples) {
+      const svg = readFileSync(join(dir, file.replace(/puml$/, "svg")), "utf8");
+      assert.ok(parseGrid(svg).length > 2, file);
+      assert.ok(!svg.includes("FlowGrid E0"), file);
+    }
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("every FRN block in the docs renders", () => {
+  const bodies = ["README.md", "docs/notation.md", "llms.txt"].flatMap((file) =>
+    [...read(file).matchAll(/@startuml\n!include .*flowgrid.*\n([\s\S]*?)@enduml/g)].map(
+      (m) => m[1],
+    ),
+  );
+  assert.ok(bodies.length >= 3);
+  renderBodies(bodies).forEach((svg, i) => {
+    assert.ok(parseGrid(svg).length > 1, bodies[i]);
+  });
+});
+
+test("every public macro is documented and used in an example", () => {
+  const macros = [...read("src", "flowgrid.puml").matchAll(/^!procedure (\$(?!fg_)\w+)/gm)];
+  const names = macros.map((m) => m[1]);
+  assert.deepEqual(names, ["$ingredient", "$input", "$step", "$prep", "$flowgrid"]);
+  const sources = examples.map((f) => read("examples", f)).join("\n");
+  for (const name of names) {
+    assert.ok(read("docs", "notation.md").includes(`${name}(`), `${name} in docs/notation.md`);
+    assert.ok(sources.includes(`${name}(`), `${name} in examples/`);
+  }
+});
+
+test("the library and package versions match", () => {
+  const { version } = JSON.parse(read("package.json"));
+  assert.ok(read("src", "flowgrid.puml").includes(`!$FG_VERSION = "${version}"`));
+});
+
+test("the stdlib folder is built from the library", () => {
+  execFileSync("node", [join(ROOT, "tools", "build-stdlib.mjs")]);
+  assert.equal(read("build", "stdlib", "flowgrid", "flowgrid.puml"), readFileSync(LIBRARY, "utf8"));
+  assert.match(read("build", "stdlib", "flowgrid", "README.md"), /^---\nname: flowgrid\n/);
+});
+
+test("the linter catches leaks, missing docs and nested calls", () => {
+  assert.equal(lint("!procedure $x()\n!$leak = 1\n!endprocedure").length, 2);
+  assert.equal(lint("!$other = 1").length, 1);
+  assert.equal(lint("!$fg_a = $fg_b($fg_c($fg_d(1)))").length, 1);
+  assert.deepEqual(lint(readFileSync(LIBRARY, "utf8")), []);
+});

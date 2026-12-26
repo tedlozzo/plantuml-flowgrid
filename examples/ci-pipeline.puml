@@ -1,0 +1,17 @@
+@startuml ci-pipeline
+!include ../src/flowgrid.puml
+title Release pipeline
+
+$prep("Trigger: a version tag is pushed")
+
+$input(src, "source code")
+$input(deps, "locked dependencies")
+$input(suite, "test suite")
+$input(notes, "changelog")
+
+$step(build, "build", "src, deps", $note="3 min")
+$step(tested, "test", "build, suite", $note="8 min")
+$step(release, "publish", "tested, notes", $note="needs approval")
+
+$flowgrid()
+@enduml

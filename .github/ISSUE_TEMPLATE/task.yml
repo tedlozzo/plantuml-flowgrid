@@ -1,0 +1,16 @@
+name: Idea or task
+description: Something to add or change
+body:
+  - type: textarea
+    id: goal
+    attributes:
+      label: Goal
+      description: Who needs this, and what will they be able to do?
+    validations:
+      required: true
+  - type: textarea
+    id: criteria
+    attributes:
+      label: Done when
+      description: Results that can be checked.
+      placeholder: "- [ ] "
