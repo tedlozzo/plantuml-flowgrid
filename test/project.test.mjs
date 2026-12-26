@@ -1,13 +1,13 @@
 // Keeps the source, docs, examples and release files in step with each other.
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
+import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, test } from "node:test";
 import { lint } from "../tools/lint-puml.mjs";
 import { LIBRARY, ROOT, renderBodies, renderFiles } from "../tools/plantuml.mjs";
-import { parseGrid } from "./grid.mjs";
+import { allText, parseGrid } from "./grid.mjs";
 
 const read = (...path) => readFileSync(join(ROOT, ...path), "utf8");
 const examples = readdirSync(join(ROOT, "examples")).filter((f) => f.endsWith(".puml"));
@@ -22,6 +22,10 @@ describe("project files", { concurrency: true }, () => {
         const svg = readFileSync(join(dir, file.replace(/puml$/, "svg")), "utf8");
         assert.ok(parseGrid(svg).length > 2, file);
         assert.ok(!svg.includes("FlowGrid E0"), file);
+        const image = (type) => join(ROOT, "examples", file.replace(/puml$/, type));
+        const hint = `${file}: run "npm run render" and commit the images`;
+        assert.ok(existsSync(image("svg")) && existsSync(image("png")), hint);
+        assert.equal(allText(readFileSync(image("svg"), "utf8")), allText(svg), hint);
       }
     } finally {
       rmSync(dir, { recursive: true, force: true });
@@ -42,7 +46,7 @@ describe("project files", { concurrency: true }, () => {
   test("every public macro is documented and used in an example", async () => {
     const macros = [...read("src", "flowgrid.puml").matchAll(/^!procedure (\$(?!fg_)\w+)/gm)];
     const names = macros.map((m) => m[1]);
-    assert.deepEqual(names, ["$ingredient", "$input", "$step", "$prep", "$flowgrid"]);
+    assert.deepEqual(names, ["$ingredient", "$input", "$step", "$prep", "$source", "$flowgrid"]);
     const sources = examples.map((f) => read("examples", f)).join("\n");
     for (const name of names) {
       assert.ok(read("docs", "notation.md").includes(`${name}(`), `${name} in docs/notation.md`);

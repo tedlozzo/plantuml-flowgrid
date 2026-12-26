@@ -22,7 +22,7 @@ Follow its [contribution guide](https://github.com/plantuml/plantuml-stdlib/blob
 2. Fork `plantuml/plantuml-stdlib` and copy `build/stdlib/flowgrid` to `stdlib/flowgrid`.
 3. Add a FlowGrid section with an example to its root `README.md`.
 4. Run its `./gradlew runSpm`, and test with a locally built PlantUML jar.
-5. Open the pull request from the owner's account. Show the brownie and the pipeline examples: general
+5. Open the pull request from the owner's account. Show the Bolognese and the pipeline examples: general
    process diagrams matter more to PlantUML users than recipes.
 
 Before that, ask on the [PlantUML forum](https://forum.plantuml.net) whether a grid library is welcome.

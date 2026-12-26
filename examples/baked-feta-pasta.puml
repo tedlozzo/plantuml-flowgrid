@@ -1,0 +1,21 @@
+@startuml baked-feta-pasta
+!include ../src/flowgrid.puml
+title Baked feta pasta (serves 3)
+
+$prep("Heat oven to 200°C (400°F)")
+
+$ingredient(tomatoes, "400 g cherry tomatoes")
+$ingredient(garlic, "2 garlic cloves", $note="whole")
+$ingredient(oil, "3 tbsp olive oil")
+$ingredient(feta, "200 g feta", $note="one block, in the middle")
+$ingredient(pasta, "300 g short pasta")
+$ingredient(basil, "a handful of basil")
+
+$step(baked, "bake in one dish", "tomatoes, garlic, oil, feta", $note="30 min")
+$step(sauce, "mash", "baked")
+$step(cooked, "boil in salted water", "pasta", $note="until al dente")
+$step(served, "stir", "sauce, cooked, basil")
+
+$source("Recipe: github.com/tedlozzo/plantuml-flowgrid", $qr="https://github.com/tedlozzo/plantuml-flowgrid/blob/main/examples/baked-feta-pasta.puml")
+$flowgrid()
+@enduml
