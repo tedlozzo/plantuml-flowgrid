@@ -2,7 +2,7 @@
 ' SPDX-License-Identifier: Apache-2.0
 ' https://github.com/tedlozzo/plantuml-flowgrid
 '
-' Public API:  $ingredient  $input  $step  $prep  $flowgrid
+' Public API:  $ingredient  $input  $step  $prep  $source  $flowgrid
 ' Names starting with $fg_ or $FG_N are private and may change at any time.
 
 !$FG_VERSION = "0.1.0"
@@ -11,6 +11,7 @@
 !$FG_INPUT_FILL ?= "#FFF8E7"
 !$FG_STEP_FILL ?= "#E3F0FB"
 !$FG_PREP_FILL ?= "#EEEEEE"
+!$FG_SOURCE_FILL ?= "#FFFFFF"
 !$FG_BORDER ?= "#444444"
 !$FG_TEXT ?= "#111111"
 !$FG_NOTE_TEXT ?= "#555555"
@@ -19,6 +20,8 @@
 !$fg_nodes = 0
 !$fg_preps = 0
 !$fg_errors = 0
+!$fg_source = ""
+!$fg_source_qr = ""
 
 ' ---- Helpers ----
 !function $fg_get($key)
@@ -241,6 +244,16 @@ $fg_set("count_" + $key, $count)
 $fg_set("prep_" + $fg_preps, $label)
 !endprocedure
 
+' A full-width row below the grid that says where the diagram comes from.
+' $qr is a URL. It is drawn as a QR code under the grid.
+!procedure $source($label, $qr="")
+!if ($fg_trim($label) == "")
+$fg_error("E07", "$source needs a text, such as a web address")
+!endif
+!$fg_source = $label
+!$fg_source_qr = $fg_trim($qr)
+!endprocedure
+
 ' ---- Drawing ----
 
 !procedure $fg_text_lines($text, $x, $y, $size, $line_height, $color)
@@ -294,7 +307,7 @@ $fg_set("row_" + $fg_head($rest, ","), $fg_next_row)
 !local $w = 0
 !local $deepest = 0
 !local $label = ""
-!local $prep_width = 0
+!local $full_width = 0
 !while ($i <= $fg_nodes)
 !$id = $fg_get("id_" + $i)
 !$d = $fg_get("depth_" + $id)
@@ -322,11 +335,16 @@ $fg_set("x_" + $i, $w)
 !$i = 1
 !while ($i <= $fg_preps)
 !$label = $fg_get("prep_" + $i)
-!$prep_width = $fg_text_width($label, 14)
-!$prep_width = $prep_width + 17
-!$w = $fg_max($w, $prep_width)
+!$full_width = $fg_text_width($label, 14)
+!$full_width = $full_width + 17
+!$w = $fg_max($w, $full_width)
 !$i = $i + 1
 !endwhile
+!if ($fg_source != "")
+!$full_width = $fg_text_width($fg_source, 14)
+!$full_width = $full_width + 17
+!$w = $fg_max($w, $full_width)
+!endif
 !$fg_grid_width = $w
 !endprocedure
 
@@ -417,10 +435,27 @@ $fg_draw_grid()
 !$i = $i + 1
 !endwhile
 !local $width = $fg_grid_width + 1
-!local $height = $prep_height + $rows * $fg_row_height + 2
+!local $source_top = $prep_height + $rows * $fg_row_height + 1
+!local $source_bottom = $source_top
+!if ($fg_source != "")
+!local $source_lines = $fg_line_count($fg_source)
+!$source_bottom = $source_top + $source_lines * 18 + 12
+!endif
+!local $height = $source_bottom + 1
+!if ($fg_source_qr != "")
+' Space, so that the white edge of the QR code does not cover the border.
+!$height = $height + 6
+!endif
 sprite flowgrid <svg width="$width" height="$height" viewBox="0 0 $width $height">
 $fg_draw_preps()
 $fg_draw_nodes()
+!if ($fg_source != "")
+$fg_cell(1, $source_top, $fg_grid_width, $source_bottom, $FG_SOURCE_FILL, $fg_source, "")
+!endif
 </svg>
+!if ($fg_source_qr != "")
+label "<$flowgrid>\n<qrcode:$fg_source_qr{scale=3}>" as flowgrid_grid
+!else
 label "<$flowgrid>" as flowgrid_grid
+!endif
 !endprocedure

@@ -14,6 +14,7 @@ const CASES = {
     "'a' is used by both 's' and 't'",
   ],
   E06: ["", "nothing to draw"],
+  E07: ['$ingredient(a, "x")\n$source(" ")', "$source needs a text"],
 };
 
 describe("errors", { concurrency: true }, () => {
