@@ -1,3 +1,4 @@
 * text=auto eol=lf
 *.puml linguist-language=PlantUML linguist-detectable
-docs/images/*.svg linguist-generated
+examples/*.svg linguist-generated
+*.png binary

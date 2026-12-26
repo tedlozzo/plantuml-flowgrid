@@ -34,6 +34,7 @@ Example recipes must be safe to publish under Apache 2.0:
 - Write the steps in your own words. Do not copy instructions, captions, stories or photos.
 - If a specific recipe inspired yours, name it and link to it in the pull request.
 - Give metric amounts. Add oven temperatures in °C and °F.
+- Run `npm run render` and commit the SVG and PNG it creates next to your `.puml` file.
 - Cook it if you can, and say whether you did.
 
 ## Versions

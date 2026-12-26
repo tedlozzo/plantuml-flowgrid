@@ -11,7 +11,7 @@ one file, `src/flowgrid.puml`. Everything else tests, documents or ships it.
 | `npm run check` | Lint and test. Must pass before every commit. |
 | `PLANTUML_VERSION=1.2025.1 npm test` | Test on the oldest supported PlantUML. |
 | `npm run format` | Fix JavaScript and JSON formatting. |
-| `npm run render` | Redraw `docs/images`. Commit the result if a diagram changed. |
+| `npm run render` | Redraw the SVG and PNG of every example. Commit them if a diagram changed. |
 | `tools/ship.sh` | Repository owner only: wait for CI, then merge the current PR. |
 
 Needs Node 22 and a JDK. The PlantUML jar is downloaded and checksum-verified automatically.
