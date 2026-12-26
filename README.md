@@ -5,7 +5,7 @@
 
 Draw a whole recipe, or any process that turns many inputs into one result, as a single compact grid.
 
-![Spaghetti Bolognese as a grid: 11 ingredients on the left, 6 steps to the right](docs/images/bolognese.svg)
+![Spaghetti Bolognese as a grid: 11 ingredients on the left, 6 steps to the right](examples/bolognese.svg)
 
 Rows are ingredients. Each cell to the right is a step that uses everything directly to its left. The
 notation is called **FlowGrid Recipe Notation (FRN)**.
@@ -49,7 +49,7 @@ the local file.
 
 | Baked feta pasta | Banana oat pancakes |
 | --- | --- |
-| ![Baked feta pasta as a grid](docs/images/baked-feta-pasta.svg) | ![Banana oat pancakes as a grid](docs/images/banana-pancakes.svg) |
+| ![Baked feta pasta as a grid](examples/baked-feta-pasta.svg) | ![Banana oat pancakes as a grid](examples/banana-pancakes.svg) |
 | [Source](examples/baked-feta-pasta.puml) | [Source](examples/banana-pancakes.puml) |
 
 ### Share it
