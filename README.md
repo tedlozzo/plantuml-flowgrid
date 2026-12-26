@@ -5,7 +5,7 @@
 
 Draw a whole recipe, or any process that turns many inputs into one result, as a single compact grid.
 
-![Brownie recipe as a grid: ingredients on the left, steps to the right](docs/images/brownies.svg)
+![Spaghetti Bolognese as a grid: 11 ingredients on the left, 6 steps to the right](docs/images/bolognese.svg)
 
 Rows are ingredients. Each cell to the right is a step that uses everything directly to its left. The
 notation is called **FlowGrid Recipe Notation (FRN)**.
@@ -17,16 +17,26 @@ You need PlantUML 1.2025.1 or newer. There is nothing to install:
 ```plantuml
 @startuml
 !include https://raw.githubusercontent.com/tedlozzo/plantuml-flowgrid/main/src/flowgrid.puml
-title Pizza dough
+title Spaghetti Bolognese (serves 4)
 
-$ingredient(flour, "500 g flour")
-$ingredient(yeast, "3 g dry yeast")
-$ingredient(water, "325 g water")
-$ingredient(salt, "10 g salt")
+$ingredient(oil, "1 tbsp olive oil")
+$ingredient(onion, "1 onion", $note="diced")
+$ingredient(carrot, "1 carrot", $note="diced")
+$ingredient(celery, "1 celery stalk", $note="diced")
+$ingredient(garlic, "2 garlic cloves", $note="chopped")
+$ingredient(beef, "500 g minced beef")
+$ingredient(paste, "2 tbsp tomato paste")
+$ingredient(tomatoes, "400 g canned tomatoes")
+$ingredient(stock, "150 ml beef stock")
+$ingredient(pasta, "400 g spaghetti")
+$ingredient(cheese, "50 g Parmesan", $note="grated")
 
-$step(dough, "mix", "flour, yeast, water")
-$step(kneaded, "knead", "dough, salt", $note="10 min")
-$step(risen, "rest", "kneaded", $note="2 h")
+$step(soft, "soften", "oil, onion, carrot, celery", $note="8 min")
+$step(browned, "brown", "soft, garlic, beef", $note="8 min")
+$step(sauce, "simmer", "browned, paste, tomatoes, stock", $note="45 min, low heat")
+$step(cooked, "boil in salted water", "pasta", $note="until al dente")
+$step(tossed, "toss", "sauce, cooked")
+$step(served, "top", "tossed, cheese")
 
 $flowgrid()
 @enduml
@@ -34,6 +44,22 @@ $flowgrid()
 
 If your editor blocks remote includes, download [`src/flowgrid.puml`](src/flowgrid.puml) and include
 the local file.
+
+### Two more to cook tonight
+
+| Baked feta pasta | Banana oat pancakes |
+| --- | --- |
+| ![Baked feta pasta as a grid](docs/images/baked-feta-pasta.svg) | ![Banana oat pancakes as a grid](docs/images/banana-pancakes.svg) |
+| [Source](examples/baked-feta-pasta.puml) | [Source](examples/banana-pancakes.puml) |
+
+### Share it
+
+`$source` adds your address to the grid, and a QR code that opens the recipe. Both stay with the image
+when it is reposted. See [Share a grid as an image](docs/notation.md#share-a-grid-as-an-image).
+
+```plantuml
+$source("example.com/bolognese", $qr="https://example.com/bolognese")
+```
 
 It works for more than food. See the [release pipeline example](examples/ci-pipeline.puml).
 

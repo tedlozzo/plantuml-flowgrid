@@ -18,7 +18,7 @@ idea. The new part is that FlowGrid draws the table from text, in a tool they al
 
 Working title: **"A recipe is a dependency graph. So I taught PlantUML to draw one."**
 
-1. One brownie recipe, first as prose, then as a grid. Let the picture do the work.
+1. One Bolognese recipe, first as prose, then as a grid. Let the picture do the work.
 2. Where the idea comes from: Michael Chu's tables, with a link.
 3. How to read a grid in three sentences.
 4. The trick: PlantUML tables cannot merge cells downward, so macros draw an SVG sprite.
@@ -36,7 +36,7 @@ Publish on Ted's own site or blog first, then cross-post with a canonical link.
 | --- | --- |
 | Hacker News, "Show HN" | The working tool, with a link to the repository |
 | PlantUML forum | A new library, and what would make it useful |
-| Reddit, in communities that allow project posts | The brownie grid, with the source in a comment |
+| Reddit, in communities that allow project posts | The Bolognese grid, with the source in a comment |
 | LinkedIn | Process diagrams for engineering teams |
 | dev.to | Cross-post of the article |
 

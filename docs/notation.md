@@ -41,6 +41,7 @@ $flowgrid()
 | `$input(id, "label", $note="...")` | The same, for processes that are not recipes. |
 | `$step(id, "label", "id, id", $note="...")` | Adds a step that uses earlier ingredients or steps. |
 | `$prep("label")` | Adds a full-width row at the top. |
+| `$source("label", $qr="https://...")` | Adds a full-width row at the bottom, and optionally a QR code. |
 | `$flowgrid()` | Draws the grid. Call it once, last. |
 
 `$note` is optional. `\n` in a label or note starts a new line.
@@ -73,6 +74,21 @@ $flowgrid()
 FRN cannot show loops, conditions, or a prepared mixture that is split between two later steps. For a
 split mixture, draw two grids.
 
+## Share a grid as an image
+
+Say where the recipe comes from, so people who see the image can find it:
+
+```plantuml
+scale 1080 width
+$source("example.com/bolognese", $qr="https://example.com/bolognese")
+```
+
+- The source row is part of the grid, so it stays when the image is copied. The QR code is below the
+  grid. `$qr` is optional.
+- Export a PNG. `scale 1080 width` makes it 1080 pixels wide, which suits Instagram.
+- Scan the code from the final post before you publish. Short addresses give codes that are easier to
+  scan.
+
 ## Colors
 
 Set these variables above the `!include`:
@@ -82,6 +98,7 @@ Set these variables above the `!include`:
 | `$FG_INPUT_FILL` | `#FFF8E7` | Ingredient cells |
 | `$FG_STEP_FILL` | `#E3F0FB` | Step cells |
 | `$FG_PREP_FILL` | `#EEEEEE` | Preparation rows |
+| `$FG_SOURCE_FILL` | `#FFFFFF` | Source row |
 | `$FG_BORDER` | `#444444` | Lines |
 | `$FG_TEXT` | `#111111` | Labels |
 | `$FG_NOTE_TEXT` | `#555555` | Notes |
@@ -98,6 +115,7 @@ When the input is wrong, the diagram is replaced by a red box that lists every p
 | E04 | Unknown input | Define the id above the step, or fix the spelling. |
 | E05 | Input used by two steps | Split it into two rows, as shown above. |
 | E06 | Nothing to draw | Add an ingredient and a step above `$flowgrid()`. |
+| E07 | Empty source | Give `$source` a text. |
 
 ## Credit
 

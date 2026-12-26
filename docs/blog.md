@@ -27,7 +27,7 @@ disagree:
 | `schema.org/Recipe` JSON-LD | Search results |
 | FRN source in a copyable code block, and as a `.puml` file | PlantUML users and AI assistants |
 | Entry in `llms.txt` | AI assistants |
-| Square image of the grid | Instagram |
+| Image of the grid with `$source`, the page address and a QR code | Instagram |
 
 ## Search and AI checklist
 

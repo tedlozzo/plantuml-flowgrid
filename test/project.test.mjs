@@ -42,7 +42,7 @@ describe("project files", { concurrency: true }, () => {
   test("every public macro is documented and used in an example", async () => {
     const macros = [...read("src", "flowgrid.puml").matchAll(/^!procedure (\$(?!fg_)\w+)/gm)];
     const names = macros.map((m) => m[1]);
-    assert.deepEqual(names, ["$ingredient", "$input", "$step", "$prep", "$flowgrid"]);
+    assert.deepEqual(names, ["$ingredient", "$input", "$step", "$prep", "$source", "$flowgrid"]);
     const sources = examples.map((f) => read("examples", f)).join("\n");
     for (const name of names) {
       assert.ok(read("docs", "notation.md").includes(`${name}(`), `${name} in docs/notation.md`);

@@ -1,0 +1,26 @@
+@startuml bolognese
+!include ../src/flowgrid.puml
+title Spaghetti Bolognese (serves 4)
+
+$ingredient(oil, "1 tbsp olive oil")
+$ingredient(onion, "1 onion", $note="diced")
+$ingredient(carrot, "1 carrot", $note="diced")
+$ingredient(celery, "1 celery stalk", $note="diced")
+$ingredient(garlic, "2 garlic cloves", $note="chopped")
+$ingredient(beef, "500 g minced beef")
+$ingredient(paste, "2 tbsp tomato paste")
+$ingredient(tomatoes, "400 g canned tomatoes")
+$ingredient(stock, "150 ml beef stock")
+$ingredient(pasta, "400 g spaghetti")
+$ingredient(cheese, "50 g Parmesan", $note="grated")
+
+$step(soft, "soften", "oil, onion, carrot, celery", $note="8 min")
+$step(browned, "brown", "soft, garlic, beef", $note="8 min")
+$step(sauce, "simmer", "browned, paste, tomatoes, stock", $note="45 min, low heat")
+$step(cooked, "boil in salted water", "pasta", $note="until al dente")
+$step(tossed, "toss", "sauce, cooked")
+$step(served, "top", "tossed, cheese")
+
+$source("Recipe: github.com/tedlozzo/plantuml-flowgrid", $qr="https://github.com/tedlozzo/plantuml-flowgrid/blob/main/examples/bolognese.puml")
+$flowgrid()
+@enduml

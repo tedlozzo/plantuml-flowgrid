@@ -6,6 +6,7 @@ do not compare images, because fonts differ between computers.
 | File | Checks |
 | --- | --- |
 | `test/layout.test.mjs` | Each layout rule, text, colors and variable leaks |
+| `test/source.test.mjs` | The source row, and that the QR code gives the exact URL |
 | `test/errors.test.mjs` | Every error code. Fails if the source has a code without a test |
 | `test/property.test.mjs` | 40 random diagrams: no gaps, no overlaps, no text outside its cell |
 | `test/project.test.mjs` | Examples and doc snippets render; docs, versions and the stdlib folder match the source |
