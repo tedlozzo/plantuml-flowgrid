@@ -1,0 +1,22 @@
+@startuml brownies
+!include ../src/flowgrid.puml
+title Fudgy cocoa brownies
+
+$prep("Heat oven to 175°C (350°F). Line a 20 cm (8 in) square pan.")
+
+$ingredient(choc, "115 g dark chocolate")
+$ingredient(butter, "115 g butter")
+$ingredient(sugar, "200 g sugar")
+$ingredient(eggs, "2 large eggs")
+$ingredient(flour, "65 g plain flour")
+$ingredient(cocoa, "25 g cocoa powder")
+$ingredient(salt, "1/2 tsp salt")
+
+$step(melted, "melt", "choc, butter", $note="low heat")
+$step(batter, "whisk", "melted, sugar, eggs", $note="1 min")
+$step(dry, "sift", "flour, cocoa, salt")
+$step(mix, "fold", "batter, dry")
+$step(baked, "bake", "mix", $note="25 min")
+
+$flowgrid()
+@enduml

@@ -1,0 +1,426 @@
+' FlowGrid for PlantUML: draws FlowGrid Recipe Notation (FRN) diagrams.
+' SPDX-License-Identifier: Apache-2.0
+' https://github.com/tedlozzo/plantuml-flowgrid
+'
+' Public API:  $ingredient  $input  $step  $prep  $flowgrid
+' Names starting with $fg_ or $FG_N are private and may change at any time.
+
+!$FG_VERSION = "0.1.0"
+
+' ---- Theme. Set any of these BEFORE the !include to override it. ----
+!$FG_INPUT_FILL ?= "#FFF8E7"
+!$FG_STEP_FILL ?= "#E3F0FB"
+!$FG_PREP_FILL ?= "#EEEEEE"
+!$FG_BORDER ?= "#444444"
+!$FG_TEXT ?= "#111111"
+!$FG_NOTE_TEXT ?= "#555555"
+
+' ---- State ----
+!$fg_nodes = 0
+!$fg_preps = 0
+!$fg_errors = 0
+
+' ---- Helpers ----
+!function $fg_get($key)
+!return %get_variable_value("$fgv_" + $key)
+!endfunction
+
+!procedure $fg_set($key, $value)
+%set_variable_value("$fgv_" + $key, $value)
+!endprocedure
+
+!function $fg_max($a, $b)
+!if ($a > $b)
+!return $a
+!endif
+!return $b
+!endfunction
+
+' One character, or "" outside the string. PlantUML's && does not
+' short-circuit, so a bounds check cannot sit next to a %substr call.
+!function $fg_char($s, $i)
+!if ($i < 0 || $i >= %strlen($s))
+!return ""
+!endif
+!return %substr($s, $i, 1)
+!endfunction
+
+!function $fg_trim($s)
+!while ($fg_char($s, 0) == " ")
+!$s = %substr($s, 1)
+!endwhile
+!local $last = %strlen($s) - 1
+!while ($fg_char($s, $last) == " ")
+!$s = %substr($s, 0, $last)
+!$last = $last - 1
+!endwhile
+!return $s
+!endfunction
+
+' Text before / after the first separator. Without one: all of it / nothing.
+!function $fg_head($s, $sep)
+!local $p = %strpos($s, $sep)
+!if ($p < 0)
+!return $s
+!endif
+!return %substr($s, 0, $p)
+!endfunction
+
+!function $fg_tail($s, $sep)
+!local $p = %strpos($s, $sep)
+!if ($p < 0)
+!return ""
+!endif
+!return %substr($s, $p + %strlen($sep))
+!endfunction
+
+!procedure $fg_error($code, $message)
+!$fg_errors = $fg_errors + 1
+$fg_set("error_" + $fg_errors, "FlowGrid " + $code + ": " + $message)
+!endprocedure
+
+' Width of one line in 1/100 em. Sized for DejaVu Sans, the widest common
+' default font, so text also fits with the narrower ones.
+!function $fg_line_units($line)
+!local $units = 0
+!local $i = 0
+!local $n = %strlen($line)
+!while ($i < $n)
+!local $c = %substr($line, $i, 1)
+!if (%strpos(" .,:;'|!ijlIft()[]/-", $c) >= 0)
+!$units = $units + 40
+!elseif (%strpos("abcdeghknopqrsuvxyz0123456789", $c) >= 0)
+!$units = $units + 64
+!elseif (%strpos("mwMW@%&+=<>", $c) >= 0)
+!$units = $units + 100
+!elseif (%strpos("ABCDEFGHJKLNOPQRSTUVXYZ", $c) >= 0)
+!$units = $units + 79
+!else
+!$units = $units + 105
+!endif
+!$i = $i + 1
+!endwhile
+!return $units
+!endfunction
+
+' Widest line of a label, in pixels.
+!function $fg_text_width($text, $size)
+!local $widest = 0
+!local $rest = $text
+!local $more = 1
+!while ($more == 1)
+!local $line = $fg_head($rest, "\n")
+!local $units = $fg_line_units($line)
+!$widest = $fg_max($widest, $units)
+!if (%strpos($rest, "\n") < 0)
+!$more = 0
+!endif
+!$rest = $fg_tail($rest, "\n")
+!endwhile
+!return ($widest * $size + 99) / 100
+!endfunction
+
+!function $fg_line_count($text)
+!if ($text == "")
+!return 0
+!endif
+!local $count = 1
+!local $rest = $text
+!while (%strpos($rest, "\n") >= 0)
+!$count = $count + 1
+!$rest = $fg_tail($rest, "\n")
+!endwhile
+!return $count
+!endfunction
+
+' Text height of a node: 18 px per label line, 15 px per note line.
+!function $fg_text_height($id)
+!local $label = $fg_get("label_" + $id)
+!local $note = $fg_get("note_" + $id)
+!local $label_lines = $fg_line_count($label)
+!local $note_lines = $fg_line_count($note)
+!return $label_lines * 18 + $note_lines * 15
+!endfunction
+
+' Cell width a node needs, padding included.
+!function $fg_node_width($id)
+!local $label = $fg_get("label_" + $id)
+!local $note = $fg_get("note_" + $id)
+!local $label_width = $fg_text_width($label, 14)
+!local $note_width = $fg_text_width($note, 11)
+!local $width = $fg_max($label_width, $note_width)
+!return $width + 16
+!endfunction
+
+' Row height a node needs, given the number of rows it covers (rounded up).
+!function $fg_node_row_height($id)
+!local $height = $fg_text_height($id)
+!local $count = $fg_get("count_" + $id)
+!return ($height + 12 + $count - 1) / $count
+!endfunction
+
+' Registers a node. Returns nothing; sets $fg_ok to 0 when the id is rejected.
+!$fg_ok = 1
+!procedure $fg_add_node($id, $label, $note)
+!$fg_ok = 1
+!if ($id == "")
+!$fg_ok = 0
+$fg_error("E01", "empty id for '" + $label + "'")
+!elseif (%variable_exists("$fgv_label_" + $id))
+!$fg_ok = 0
+$fg_error("E02", "id '" + $id + "' is defined twice")
+!else
+!$fg_nodes = $fg_nodes + 1
+$fg_set("id_" + $fg_nodes, $id)
+$fg_set("label_" + $id, $label)
+$fg_set("note_" + $id, $note)
+$fg_set("user_" + $id, "")
+!endif
+!endprocedure
+
+' ---- Public API ----
+
+' A starting row. $id is referenced by steps; "\n" in $label breaks the line.
+!procedure $ingredient($id, $label, $note="")
+!local $key = $fg_trim($id)
+$fg_add_node($key, $label, $note)
+!if ($fg_ok == 1)
+$fg_set("depth_" + $key, 0)
+$fg_set("rows_" + $key, $key)
+$fg_set("count_" + $key, 1)
+!endif
+!endprocedure
+
+' The same as $ingredient, for diagrams that are not recipes.
+!procedure $input($id, $label, $note="")
+$ingredient($id, $label, $note)
+!endprocedure
+
+' An operation on earlier ingredients or steps. $inputs: "id, id, ...".
+!procedure $step($id, $label, $inputs, $note="")
+!local $key = $fg_trim($id)
+!local $rest = $inputs
+!local $rows = ""
+!local $count = 0
+!local $depth = 0
+!local $more = 1
+$fg_add_node($key, $label, $note)
+!if ($fg_ok == 1)
+!while ($more == 1)
+!local $in = $fg_trim($fg_head($rest, ","))
+!if (%strpos($rest, ",") < 0)
+!$more = 0
+!endif
+!$rest = $fg_tail($rest, ",")
+!if ($in == "")
+$fg_error("E03", "step '" + $key + "' has an empty input")
+!elseif ($in == $key || %variable_exists("$fgv_rows_" + $in) == 0)
+$fg_error("E04", "step '" + $key + "' uses '" + $in + "', which is not defined above it")
+!elseif ($fg_get("user_" + $in) != "")
+$fg_error("E05", "'" + $in + "' is used by both '" + $fg_get("user_" + $in) + "' and '" + $key + "'")
+!else
+$fg_set("user_" + $in, $key)
+!$depth = $fg_max($depth, $fg_get("depth_" + $in))
+!$count = $count + $fg_get("count_" + $in)
+!if ($rows == "")
+!$rows = $fg_get("rows_" + $in)
+!else
+!$rows = $rows + "," + $fg_get("rows_" + $in)
+!endif
+!endif
+!endwhile
+$fg_set("depth_" + $key, $depth + 1)
+$fg_set("rows_" + $key, $rows)
+$fg_set("count_" + $key, $count)
+!endif
+!endprocedure
+
+' A full-width row above the grid, for work with no ingredients (preheat).
+!procedure $prep($label)
+!$fg_preps = $fg_preps + 1
+$fg_set("prep_" + $fg_preps, $label)
+!endprocedure
+
+' ---- Drawing ----
+
+!procedure $fg_text_lines($text, $x, $y, $size, $line_height, $color)
+!local $rest = $text
+!local $baseline = $y
+!local $n = $fg_line_count($text)
+!while ($n > 0)
+!local $line = $fg_head($rest, "\n")
+!if ($line != "")
+<text x="$x" y="$baseline" font-size="$size" fill="$color">$line</text>
+!endif
+!$rest = $fg_tail($rest, "\n")
+!$baseline = $baseline + $line_height
+!$n = $n - 1
+!endwhile
+!endprocedure
+
+!procedure $fg_cell($x, $y, $right, $bottom, $fill, $label, $note)
+!local $label_height = $fg_line_count($label) * 18
+!local $height = $label_height + $fg_line_count($note) * 15
+!local $top = $y + ($bottom - $y - $height) / 2
+!local $tx = $x + 8
+!local $label_y = $top + 14
+!local $note_y = $top + $label_height + 11
+<path d="M$x,$y L$right,$y L$right,$bottom L$x,$bottom L$x,$y Z" fill="$fill" stroke="$FG_BORDER" stroke-width="1"/>
+$fg_text_lines($label, $tx, $label_y, 14, 18, $FG_TEXT)
+$fg_text_lines($note, $tx, $note_y, 11, 15, $FG_NOTE_TEXT)
+!endprocedure
+
+!$fg_row_height = 0
+!$fg_columns = 0
+!$fg_grid_width = 0
+!$fg_grid_top = 0
+!$fg_next_row = 0
+
+!procedure $fg_number_rows($ids)
+!local $rest = $ids
+!while ($rest != "")
+$fg_set("row_" + $fg_head($rest, ","), $fg_next_row)
+!$fg_next_row = $fg_next_row + 1
+!$rest = $fg_tail($rest, ",")
+!endwhile
+!endprocedure
+
+' Rows follow the order in which steps consume them, so the rows of one step
+' are always adjacent and its cell is always a rectangle.
+!procedure $fg_layout()
+!local $i = 1
+!local $id = ""
+!local $d = 0
+!local $w = 0
+!local $deepest = 0
+!local $label = ""
+!local $prep_width = 0
+!while ($i <= $fg_nodes)
+!$id = $fg_get("id_" + $i)
+!$d = $fg_get("depth_" + $id)
+!$deepest = $fg_max($deepest, $d)
+!if ($fg_get("user_" + $id) == "")
+$fg_number_rows($fg_get("rows_" + $id))
+!endif
+!$w = $fg_node_width($id)
+!if (%variable_exists("$fgv_width_" + $d))
+!$w = $fg_max($w, $fg_get("width_" + $d))
+!endif
+$fg_set("width_" + $d, $w)
+!$w = $fg_node_row_height($id)
+!$fg_row_height = $fg_max($fg_row_height, $w)
+!$i = $i + 1
+!endwhile
+!$fg_columns = $deepest + 1
+!$i = 0
+!$w = 1
+!while ($i < $fg_columns)
+$fg_set("x_" + $i, $w)
+!$w = $w + $fg_get("width_" + $i)
+!$i = $i + 1
+!endwhile
+!$i = 1
+!while ($i <= $fg_preps)
+!$label = $fg_get("prep_" + $i)
+!$prep_width = $fg_text_width($label, 14)
+!$prep_width = $prep_width + 17
+!$w = $fg_max($w, $prep_width)
+!$i = $i + 1
+!endwhile
+!$fg_grid_width = $w
+!endprocedure
+
+!procedure $fg_draw_preps()
+!local $i = 1
+!$fg_grid_top = 1
+!while ($i <= $fg_preps)
+!local $label = $fg_get("prep_" + $i)
+!local $bottom = $fg_grid_top + $fg_line_count($label) * 18 + 12
+$fg_cell(1, $fg_grid_top, $fg_grid_width, $bottom, $FG_PREP_FILL, $label, "")
+!$fg_grid_top = $bottom
+!$i = $i + 1
+!endwhile
+!endprocedure
+
+' A cell stretches right until it touches the step that uses it.
+!procedure $fg_draw_nodes()
+!local $i = 1
+!while ($i <= $fg_nodes)
+!local $id = $fg_get("id_" + $i)
+!local $user = $fg_get("user_" + $id)
+!local $depth = $fg_get("depth_" + $id)
+!local $x = $fg_get("x_" + $depth)
+!local $right = $fg_grid_width
+!if ($user != "")
+!local $user_depth = $fg_get("depth_" + $user)
+!$right = $fg_get("x_" + $user_depth)
+!endif
+!local $rows = $fg_get("rows_" + $id)
+!local $first = $fg_head($rows, ",")
+!local $row = $fg_get("row_" + $first)
+!local $count = $fg_get("count_" + $id)
+!local $y = $fg_grid_top + $row * $fg_row_height
+!local $bottom = $y + $count * $fg_row_height
+!local $label = $fg_get("label_" + $id)
+!local $note = $fg_get("note_" + $id)
+!local $fill = $FG_STEP_FILL
+!if ($depth == 0)
+!$fill = $FG_INPUT_FILL
+!endif
+$fg_cell($x, $y, $right, $bottom, $fill, $label, $note)
+!$i = $i + 1
+!endwhile
+!endprocedure
+
+!procedure $fg_draw_errors()
+!local $i = 1
+!local $text = ""
+!while ($i <= $fg_errors)
+!if ($i > 1)
+!$text = $text + "\n"
+!endif
+!$text = $text + $fg_get("error_" + $i)
+!$i = $i + 1
+!endwhile
+rectangle "$text" as flowgrid #FFDDDD;line:CC0000;text:990000
+!endprocedure
+
+' Draws everything declared above. Call it once, last.
+!procedure $flowgrid()
+!if ($fg_nodes == 0)
+$fg_error("E06", "nothing to draw; add an $ingredient and a $step")
+!endif
+!if ($fg_errors > 0)
+$fg_draw_errors()
+!else
+$fg_layout()
+$fg_draw_grid()
+!endif
+!endprocedure
+
+!procedure $fg_draw_grid()
+!local $rows = 0
+!local $i = 1
+!while ($i <= $fg_nodes)
+!local $id = $fg_get("id_" + $i)
+!if ($fg_get("depth_" + $id) == 0)
+!$rows = $rows + 1
+!endif
+!$i = $i + 1
+!endwhile
+!local $prep_height = 0
+!$i = 1
+!while ($i <= $fg_preps)
+!local $label = $fg_get("prep_" + $i)
+!local $lines = $fg_line_count($label)
+!$prep_height = $prep_height + $lines * 18 + 12
+!$i = $i + 1
+!endwhile
+!local $width = $fg_grid_width + 1
+!local $height = $prep_height + $rows * $fg_row_height + 2
+sprite flowgrid <svg width="$width" height="$height" viewBox="0 0 $width $height">
+$fg_draw_preps()
+$fg_draw_nodes()
+</svg>
+label "<$flowgrid>" as flowgrid_grid
+!endprocedure
