@@ -88,8 +88,7 @@ Bug reports, recipes and code are welcome. Start with [CONTRIBUTING.md](CONTRIBU
 
 ## Credit and license
 
-FRN is inspired by Michael Chu's recipe tables at
-[Cooking For Engineers](https://www.cookingforengineers.com/). This is an independent project, not
-affiliated with or endorsed by them.
+The idea is inspired by the recipe tables at [Cooking For Engineers](https://www.cookingforengineers.com/).
+This is an independent project.
 
 Created by Ted Lozzo. Copyright 2026 Fedir Lozovyi. [Apache License 2.0](LICENSE).
