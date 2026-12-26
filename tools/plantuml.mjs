@@ -1,7 +1,15 @@
 // Runs a pinned, checksum-verified PlantUML jar.
 import { execFile, execFileSync, spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  renameSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -27,6 +35,13 @@ function findJava() {
   throw new Error("Java not found. Install a JDK (17 or newer) or set JAVA_HOME.");
 }
 
+function verify(file, sha256) {
+  const actual = createHash("sha256").update(readFileSync(file)).digest("hex");
+  if (actual !== sha256) {
+    throw new Error(`Checksum mismatch for ${file}: ${actual}. Delete it if it is in .cache.`);
+  }
+}
+
 function fetchJar() {
   const sha256 = versions[PLANTUML_VERSION];
   if (!sha256) throw new Error(`No checksum for PlantUML ${PLANTUML_VERSION}`);
@@ -34,13 +49,17 @@ function fetchJar() {
   if (!existsSync(jar)) {
     mkdirSync(dirname(jar), { recursive: true });
     const url = `https://github.com/plantuml/plantuml/releases/download/v${PLANTUML_VERSION}/plantuml-${PLANTUML_VERSION}.jar`;
-    execFileSync("curl", ["-sSfL", "--retry", "3", "-o", jar, url]);
+    // Several test processes may get here at once, so only a complete, verified jar gets the name.
+    const download = `${jar}.${process.pid}`;
+    try {
+      execFileSync("curl", ["-sSfL", "--retry", "3", "-o", download, url]);
+      verify(download, sha256);
+      renameSync(download, jar);
+    } finally {
+      rmSync(download, { force: true });
+    }
   }
-  const actual = createHash("sha256").update(readFileSync(jar)).digest("hex");
-  if (actual !== sha256) {
-    rmSync(jar);
-    throw new Error(`Checksum mismatch for PlantUML ${PLANTUML_VERSION}: ${actual}`);
-  }
+  verify(jar, sha256);
   return jar;
 }
 
