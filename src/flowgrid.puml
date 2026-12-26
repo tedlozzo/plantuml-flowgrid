@@ -1,4 +1,5 @@
 ' FlowGrid for PlantUML: draws FlowGrid Recipe Notation (FRN) diagrams.
+' Copyright 2026 Fedir Lozovyi
 ' SPDX-License-Identifier: Apache-2.0
 ' https://github.com/tedlozzo/plantuml-flowgrid
 '
