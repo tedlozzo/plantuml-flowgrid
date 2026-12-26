@@ -53,6 +53,16 @@ $flowgrid()`,
     assert.match(allText(svgs[1]), /^Serves 6 \(original recipe serves 4\)$/m);
   });
 
+  test("the words can be translated", async () => {
+    const before = `!$FG_SERVES_WORDS = "Para # personas"
+!$FG_ORIGINAL_WORDS = "(receta original: #)"`;
+    const [svg] = await renderBodies(
+      [`$serves(4, $for=6)\n$ingredient(a, "arroz")\n$flowgrid()`],
+      before,
+    );
+    assert.match(allText(svg), /^Para 6 personas \(receta original: 4\)$/m);
+  });
+
   test("broken amounts and servings are reported", async () => {
     const bad = ['"{1/0} g"', '"{5"', '"{}"', '"{1 2}"', '"{-1}"'];
     const bodies = bad.map((label) => `$ingredient(a, ${label})\n$flowgrid()`);

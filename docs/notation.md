@@ -126,6 +126,18 @@ Set these variables above the `!include`:
 | `$FG_TEXT` | `#111111` | Labels |
 | `$FG_NOTE_TEXT` | `#555555` | Notes |
 
+## Other languages
+
+Labels can be in any language. `$serves` writes two English phrases, which you can replace above the
+`!include`. `#` stands for the number:
+
+| Variable | Default |
+| --- | --- |
+| `$FG_SERVES_WORDS` | `Serves #` |
+| `$FG_ORIGINAL_WORDS` | `(original recipe serves #)` |
+
+Grids always run from left to right.
+
 ## Errors
 
 When the input is wrong, the diagram is replaced by a red box that lists every problem.
