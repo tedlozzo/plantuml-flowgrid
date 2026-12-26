@@ -41,6 +41,7 @@ $flowgrid()
 | `$input(id, "label", $note="...")` | The same, for processes that are not recipes. |
 | `$step(id, "label", "id, id", $note="...")` | Adds a step that uses earlier ingredients or steps. |
 | `$prep("label")` | Adds a full-width row at the top. |
+| `$serves(4, $for=6)` | Shows the servings and scales the amounts in braces. `$for` is optional. |
 | `$source("label", $qr="https://...")` | Adds a full-width row at the bottom, and optionally a QR code. |
 | `$flowgrid()` | Draws the grid. Call it once, last. |
 
@@ -73,6 +74,28 @@ $flowgrid()
 
 FRN cannot show loops, conditions, or a prepared mixture that is split between two later steps. For a
 split mixture, draw two grids.
+
+## Scale a recipe
+
+Write each amount in braces, and say how many people the recipe serves:
+
+```plantuml
+@startuml
+!include https://raw.githubusercontent.com/tedlozzo/plantuml-flowgrid/main/src/flowgrid.puml
+$serves(4, $for=6)
+$ingredient(beef, "{500} g minced beef")
+$ingredient(oil, "{1 1/2} tbsp olive oil")
+$step(browned, "brown", "beef, oil", $note="8 min")
+$flowgrid()
+@enduml
+```
+
+- This draws `750 g minced beef` and `2 1/4 tbsp olive oil`. Without `$for`, amounts stay as written.
+- Amounts can be `500`, `1.5`, `1/2` or `1 1/2`, in ingredients, steps, notes and preparation rows.
+- Scaled amounts are rounded: to 5 from 100 up, to 1 from 10 up, and to a common fraction below 10.
+  The smallest is `1/8`.
+- **Text without braces does not change.** Leave times, temperatures and pan sizes without braces.
+  They do not grow in step with the servings, so check them yourself when you cook a much larger batch.
 
 ## Share a grid as an image
 
@@ -116,6 +139,8 @@ When the input is wrong, the diagram is replaced by a red box that lists every p
 | E05 | Input used by two steps | Split it into two rows, as shown above. |
 | E06 | Nothing to draw | Add an ingredient and a step above `$flowgrid()`. |
 | E07 | Empty source | Give `$source` a text. |
+| E08 | Text in braces is not an amount | Write a number, such as `{500}`, `{1.5}` or `{1 1/2}`. |
+| E09 | Invalid servings | Use whole numbers above 0. |
 
 ## Credit
 

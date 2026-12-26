@@ -4,10 +4,11 @@
 !include ../src/flowgrid.puml
 title Overnight oats
 
-$ingredient(oats, "50 g rolled oats")
-$ingredient(chia, "1 tbsp chia seeds")
-$ingredient(milk, "150 ml milk")
-$ingredient(yogurt, "50 g plain yogurt")
+$serves(1)
+$ingredient(oats, "{50} g rolled oats")
+$ingredient(chia, "{1} tbsp chia seeds")
+$ingredient(milk, "{150} ml milk")
+$ingredient(yogurt, "{50} g plain yogurt")
 $ingredient(berries, "a handful of berries", $note="fresh or frozen")
 
 $step(base, "stir", "oats, chia, milk, yogurt")
