@@ -54,4 +54,4 @@ export const allText = (svg) =>
     .map((m) => decodeEntities(m[1]).replaceAll("\u00a0", " "))
     .join("\n");
 
-export const renderGrid = (body) => parseGrid(renderBodies([body])[0]);
+export const renderGrid = async (body) => parseGrid((await renderBodies([body]))[0]);

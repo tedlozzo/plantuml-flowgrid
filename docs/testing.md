@@ -24,11 +24,17 @@ FLOWGRID_SEED=42 node --test test/property.test.mjs
 
 A failing random diagram is printed in full. Copy it into `test/layout.test.mjs` as a permanent test.
 
+Tests run at the same time, in and across files. Keep it that way:
+
+- Do not share files or state between tests. `renderBodies` gives each call its own folder.
+- Render several diagrams with one `renderBodies` call. Starting Java is the slowest part.
+- In CI, put independent work in separate jobs. The `ci` job collects the results.
+
 ## Add a test
 
 ```js
-test("a step covers its input", () => {
-  const cells = renderGrid(`
+test("a step covers its input", async () => {
+  const cells = await renderGrid(`
 $ingredient(a, "flour")
 $step(s, "sift", "a")
 $flowgrid()`);
