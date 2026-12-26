@@ -17,7 +17,7 @@ goals. An AI agent does the work one issue at a time:
 | `ready` | Approved to build |
 | `needs-decision` | Waiting for the owner |
 | `P1`, `P2` | Order within a milestone |
-| `library`, `distribution`, `content`, `blog` | Area |
+| `library`, `content` | Area |
 
 ## Who can merge what
 
@@ -42,4 +42,3 @@ even on the owner's pull requests, so use `tools/ship.sh`.
    update the lock file, and move "Unreleased" in `CHANGELOG.md` to the new version.
 2. After it merges, tag `main`: `git tag v0.1.0 && git push origin v0.1.0`.
 3. The release workflow tests the tag and publishes `flowgrid.puml` and the stdlib folder.
-4. Send the new version to the [standard library](distribution.md#plantuml-standard-library).

@@ -108,7 +108,7 @@ $source("example.com/bolognese", $qr="https://example.com/bolognese")
 
 - The source row is part of the grid, so it stays when the image is copied. The QR code is below the
   grid. `$qr` is optional.
-- Export a PNG. `scale 1080 width` makes it 1080 pixels wide, which suits Instagram.
+- Export a PNG. `scale 1080 width` makes it 1080 pixels wide, which suits most social networks.
 - Scan the code from the final post before you publish. Short addresses give codes that are easier to
   scan.
 
