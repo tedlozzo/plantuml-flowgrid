@@ -69,12 +69,17 @@ $source("example.com/bolognese", $qr="https://example.com/bolognese")
 
 It works for more than food. See the [release pipeline example](examples/ci-pipeline.puml).
 
+## Recipes
+
+**[FlowGrid Recipes](https://tedlozzo.github.io/flowgrid-recipes/)** is a collection of recipes drawn with this library.
+Suggest a dish or add your own in the [recipe repository](https://github.com/tedlozzo/flowgrid-recipes).
+
 ## Learn more
 
 - [Notation and macro reference](docs/notation.md)
 - [Examples](examples)
 - [llms.txt](llms.txt): a short description of FRN for AI assistants
-- [Roadmap](docs/roadmap.md)
+- [Planned work](https://github.com/tedlozzo/plantuml-flowgrid/milestones)
 
 ## Contribute
 

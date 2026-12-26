@@ -23,4 +23,5 @@ To read FRN back as instructions, scale the amounts in braces if `$for` is set, 
 ## Docs
 
 - [Notation](https://raw.githubusercontent.com/tedlozzo/plantuml-flowgrid/main/docs/notation.md): the full syntax, reading rules and error codes
+- [Recipes](https://tedlozzo.github.io/flowgrid-recipes/recipes.json): an index of recipes in FRN
 - [Examples](https://github.com/tedlozzo/plantuml-flowgrid/tree/main/examples): complete diagrams

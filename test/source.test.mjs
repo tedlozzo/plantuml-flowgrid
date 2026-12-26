@@ -9,7 +9,7 @@ import { LIBRARY, renderBodies, renderFiles } from "../tools/plantuml.mjs";
 import { cellWith, near, renderGrid } from "./grid.mjs";
 
 const GRID = `$ingredient(a, "alpha")\n$ingredient(b, "beta")\n$step(s, "mix", "a, b")`;
-const URL = "https://example.com/recipes/brownies?from=instagram&size=2";
+const URL = "https://example.com/recipes/brownies?from=image&size=2";
 
 function readQr(png) {
   const { data, width, height } = PNG.sync.read(png);
@@ -38,11 +38,11 @@ describe("source", { concurrency: true }, () => {
     assert.ok(!svg.includes("<image"));
   });
 
-  test("the QR code in an Instagram-sized PNG gives the exact URL", async () => {
+  test("the QR code in a 1080 pixel wide PNG gives the exact URL", async () => {
     const dir = mkdtempSync(join(tmpdir(), "flowgrid-qr-"));
     try {
       const body = `${GRID}\n$source("example.com/brownies", $qr="${URL}")\n$flowgrid()`;
-      const sizes = { plain: "", instagram: "scale 1080 width\n" };
+      const sizes = { plain: "", wide: "scale 1080 width\n" };
       const files = Object.entries(sizes).map(([name, scale]) => {
         const file = join(dir, `${name}.puml`);
         writeFileSync(file, `@startuml\n!include ${LIBRARY}\n${scale}${body}\n@enduml\n`);
