@@ -17,19 +17,20 @@ You need PlantUML 1.2025.1 or newer. There is nothing to install:
 ```plantuml
 @startuml
 !include https://raw.githubusercontent.com/tedlozzo/plantuml-flowgrid/main/src/flowgrid.puml
-title Spaghetti Bolognese (serves 4)
+title Spaghetti Bolognese
 
-$ingredient(oil, "1 tbsp olive oil")
-$ingredient(onion, "1 onion", $note="diced")
-$ingredient(carrot, "1 carrot", $note="diced")
-$ingredient(celery, "1 celery stalk", $note="diced")
-$ingredient(garlic, "2 garlic cloves", $note="chopped")
-$ingredient(beef, "500 g minced beef")
-$ingredient(paste, "2 tbsp tomato paste")
-$ingredient(tomatoes, "400 g canned tomatoes")
-$ingredient(stock, "150 ml beef stock")
-$ingredient(pasta, "400 g spaghetti")
-$ingredient(cheese, "50 g Parmesan", $note="grated")
+$serves(4)
+$ingredient(oil, "{1} tbsp olive oil")
+$ingredient(onion, "{1} onion", $note="diced")
+$ingredient(carrot, "{1} carrot", $note="diced")
+$ingredient(celery, "{1} celery stalk", $note="diced")
+$ingredient(garlic, "{2} garlic cloves", $note="chopped")
+$ingredient(beef, "{500} g minced beef")
+$ingredient(paste, "{2} tbsp tomato paste")
+$ingredient(tomatoes, "{400} g canned tomatoes")
+$ingredient(stock, "{150} ml beef stock")
+$ingredient(pasta, "{400} g spaghetti")
+$ingredient(cheese, "{50} g Parmesan", $note="grated")
 
 $step(soft, "soften", "oil, onion, carrot, celery", $note="8 min")
 $step(browned, "brown", "soft, garlic, beef", $note="8 min")
@@ -51,6 +52,11 @@ the local file.
 | --- | --- |
 | ![Baked feta pasta as a grid](examples/baked-feta-pasta.svg) | ![Banana oat pancakes as a grid](examples/banana-pancakes.svg) |
 | [Source](examples/baked-feta-pasta.puml) | [Source](examples/banana-pancakes.puml) |
+
+### Cook for more people
+
+Write amounts in braces, and change one number. `$serves(4, $for=6)` turns `{500} g minced beef` into
+`750 g minced beef`. See [Scale a recipe](docs/notation.md#scale-a-recipe).
 
 ### Share it
 
