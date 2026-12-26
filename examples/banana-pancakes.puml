@@ -1,12 +1,13 @@
 @startuml banana-pancakes
 !include ../src/flowgrid.puml
-title Banana oat pancakes (serves 2)
+title Banana oat pancakes
 
-$ingredient(bananas, "2 ripe bananas")
-$ingredient(eggs, "2 eggs")
-$ingredient(oats, "100 g rolled oats")
-$ingredient(powder, "1 tsp baking powder")
-$ingredient(butter, "1 tbsp butter")
+$serves(2)
+$ingredient(bananas, "{2} ripe bananas")
+$ingredient(eggs, "{2} eggs")
+$ingredient(oats, "{100} g rolled oats")
+$ingredient(powder, "{1} tsp baking powder")
+$ingredient(butter, "{1} tbsp butter")
 
 $step(batter, "blend", "bananas, eggs, oats, powder", $note="until smooth")
 $step(rested, "rest", "batter", $note="5 min")

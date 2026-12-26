@@ -7,10 +7,12 @@ and needs no custom build.
 
 1. **Collect.** `$ingredient` and `$step` store each node: label, note, depth and the ingredient rows
    it covers. A step's depth is one more than its deepest input. Its rows are its inputs' rows, joined.
-2. **Check.** Mistakes are collected as `E..` errors. If there are any, only the errors are drawn.
-3. **Lay out.** `$fg_layout` numbers the rows and sizes the columns. Rows are numbered in order of use,
+2. **Scale.** `$fg_scale_all` replaces amounts in braces. The preprocessor only has integers, so amounts
+   are stored in thousandths.
+3. **Check.** Mistakes are collected as `E..` errors. If there are any, only the errors are drawn.
+4. **Lay out.** `$fg_layout` numbers the rows and sizes the columns. Rows are numbered in order of use,
    so the rows of one step are always adjacent.
-4. **Draw.** `$fg_draw_grid` writes an SVG sprite and shows it in a `label`. A QR code from `$source` uses
+5. **Draw.** `$fg_draw_grid` writes an SVG sprite and shows it in a `label`. A QR code from `$source` uses
    PlantUML's `<qrcode:...>` and sits in the same label.
 
 Because each node is used at most once, the nodes form trees. That is why each step is one rectangle
