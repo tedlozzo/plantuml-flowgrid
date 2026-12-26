@@ -17,6 +17,10 @@
 !$FG_TEXT ?= "#111111"
 !$FG_NOTE_TEXT ?= "#555555"
 
+' ---- Words that $serves writes. "#" becomes the number. ----
+!$FG_SERVES_WORDS ?= "Serves #"
+!$FG_ORIGINAL_WORDS ?= "(original recipe serves #)"
+
 ' ---- State ----
 !$fg_nodes = 0
 !$fg_preps = 0
@@ -78,6 +82,13 @@
 !return ""
 !endif
 !return %substr($s, $p + %strlen($sep))
+!endfunction
+
+' Puts $value in place of the first "#".
+!function $fg_fill($template, $value)
+!local $before = $fg_head($template, "#")
+!local $after = $fg_tail($template, "#")
+!return $before + $value + $after
 !endfunction
 
 !procedure $fg_error($code, $message)
@@ -409,10 +420,12 @@ $fg_error("E09", "servings must be whole numbers above 0")
 !else
 !$fg_serves = %intval($base)
 !$fg_serves_for = %intval($target)
+!local $serves_text = $fg_fill($FG_SERVES_WORDS, $target)
 !if ($base == $target)
-$prep("Serves " + $target)
+$prep($serves_text)
 !else
-$prep("Serves " + $target + " (original recipe serves " + $base + ")")
+!local $original_text = $fg_fill($FG_ORIGINAL_WORDS, $base)
+$prep($serves_text + " " + $original_text)
 !endif
 !endif
 !endprocedure
