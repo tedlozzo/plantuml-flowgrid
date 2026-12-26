@@ -153,9 +153,3 @@ When the input is wrong, the diagram is replaced by a red box that lists every p
 | E07 | Empty source | Give `$source` a text. |
 | E08 | Text in braces is not an amount | Write a number, such as `{500}`, `{1.5}` or `{1 1/2}`. |
 | E09 | Invalid servings | Use whole numbers above 0. |
-
-## Credit
-
-FRN is inspired by the recipe summary tables, or Tabular Recipe Notation, that Michael Chu has
-published at [Cooking For Engineers](https://www.cookingforengineers.com/) since 2004. FlowGrid is an
-independent project. It is not affiliated with or endorsed by Michael Chu or Cooking For Engineers.
