@@ -12,9 +12,9 @@ $ingredient(feta, "{200} g feta", $note="one block, in the middle")
 $ingredient(pasta, "{300} g short pasta")
 $ingredient(basil, "a handful of basil")
 
-$step(baked, "bake in one dish", "tomatoes, garlic, oil, feta", $note="30 min")
+$step(baked, "bake in one dish", "tomatoes, garlic, oil, feta", $minutes=30)
 $step(sauce, "mash", "baked")
-$step(cooked, "boil in salted water", "pasta", $note="until al dente")
+$step(cooked, "boil in salted water", "pasta", $note="until al dente", $minutes=10)
 $step(served, "stir", "sauce, cooked, basil")
 
 $source("Recipe: github.com/tedlozzo/plantuml-flowgrid", $qr="https://github.com/tedlozzo/plantuml-flowgrid/blob/main/examples/baked-feta-pasta.puml")

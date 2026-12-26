@@ -10,8 +10,8 @@ $ingredient(powder, "{1} tsp baking powder")
 $ingredient(butter, "{1} tbsp butter")
 
 $step(batter, "blend", "bananas, eggs, oats, powder", $note="until smooth")
-$step(rested, "rest", "batter", $note="5 min")
-$step(pancakes, "fry", "rested, butter", $note="2 min per side")
+$step(rested, "rest", "batter", $minutes=5)
+$step(pancakes, "fry", "rested, butter", $note="2 per side", $minutes=4)
 
 $source("Recipe: github.com/tedlozzo/plantuml-flowgrid", $qr="https://github.com/tedlozzo/plantuml-flowgrid/blob/main/examples/banana-pancakes.puml")
 $flowgrid()

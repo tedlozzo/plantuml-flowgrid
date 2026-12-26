@@ -32,6 +32,8 @@ function randomSource(seed) {
 
 function randomDiagram(random) {
   const lines = [];
+  // Two of three diagrams have times, from seconds of work to a night in the fridge.
+  const timed = random(3) > 0;
   const open = [];
   const label = () => Array.from({ length: 1 + random(4) }, () => WORDS[random(10)]).join(" ");
   const inputs = 1 + random(9);
@@ -45,7 +47,8 @@ function randomDiagram(random) {
       return open.splice(random(open.length), 1)[0];
     });
     const note = random(2) ? `, $note="${label()}"` : "";
-    lines.push(`$step(s${steps}, "${label()}", "${used.join(", ")}"${note})`);
+    const minutes = timed && random(3) ? `, $minutes=${[1, 8, 45, 720][random(4)]}` : "";
+    lines.push(`$step(s${steps}, "${label()}", "${used.join(", ")}"${note}${minutes})`);
     open.push(`s${steps++}`);
   }
   return { body: `${lines.join("\n")}\n$flowgrid()`, nodes: inputs + steps };

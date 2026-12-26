@@ -21,10 +21,15 @@
 !$FG_SERVES_WORDS ?= "Serves #"
 !$FG_ORIGINAL_WORDS ?= "(original recipe serves #)"
 
+' ---- What $minutes writes in a step. "#" becomes the number. ----
+!$FG_MINUTES_WORDS ?= "# min"
+!$FG_HOURS_WORDS ?= "# h"
+
 ' ---- State ----
 !$fg_nodes = 0
 !$fg_preps = 0
 !$fg_errors = 0
+!$fg_longest = 0
 !$fg_serves = 0
 !$fg_serves_for = 0
 !$fg_source = ""
@@ -362,14 +367,26 @@ $ingredient($id, $label, $note)
 !endprocedure
 
 ' An operation on earlier ingredients or steps. $inputs: "id, id, ...".
-!procedure $step($id, $label, $inputs, $note="")
+' With $minutes, the width of the cell shows how long the step takes.
+!procedure $step($id, $label, $inputs, $note="", $minutes="")
 !local $key = $fg_trim($id)
 !local $rest = $inputs
 !local $rows = ""
 !local $count = 0
 !local $depth = 0
 !local $more = 1
-$fg_add_node($key, $label, $note)
+!local $time = $fg_trim(%string($minutes))
+!local $full_note = $note
+!if ($time != "")
+!$full_note = $fg_duration($time)
+!if ($note != "")
+!$full_note = $full_note + ", " + $note
+!endif
+!endif
+$fg_add_node($key, $label, $full_note)
+!if ($time != "" && $fg_ok == 1)
+$fg_set_minutes($key, $time)
+!endif
 !if ($fg_ok == 1)
 !while ($more == 1)
 !local $in = $fg_trim($fg_head($rest, ","))
@@ -397,6 +414,31 @@ $fg_set("user_" + $in, $key)
 $fg_set("depth_" + $key, $depth + 1)
 $fg_set("rows_" + $key, $rows)
 $fg_set("count_" + $key, $count)
+!endif
+!endprocedure
+
+' "45 min", and "6 h" for whole hours from 2 up.
+!function $fg_duration($time)
+!if ($fg_is_number($time) == 1)
+!local $minutes = %intval($time)
+!local $hours = $minutes / 60
+!if ($hours > 1 && $hours * 60 == $minutes)
+!return $fg_fill($FG_HOURS_WORDS, $hours)
+!endif
+!endif
+!return $fg_fill($FG_MINUTES_WORDS, $time)
+!endfunction
+
+!procedure $fg_set_minutes($id, $time)
+!local $minutes = 0
+!if ($fg_is_number($time) == 1)
+!$minutes = %intval($time)
+!endif
+!if ($minutes == 0)
+$fg_error("E10", "step '" + $id + "' has minutes '" + $time + "'; write a whole number above 0")
+!else
+$fg_set("minutes_" + $id, $minutes)
+!$fg_longest = $fg_max($fg_longest, $minutes)
 !endif
 !endprocedure
 
@@ -511,13 +553,12 @@ $fg_set("width_" + $d, $w)
 !$i = $i + 1
 !endwhile
 !$fg_columns = $deepest + 1
-!$i = 0
-!$w = 1
-!while ($i < $fg_columns)
-$fg_set("x_" + $i, $w)
-!$w = $w + $fg_get("width_" + $i)
-!$i = $i + 1
-!endwhile
+!if ($fg_longest > 0)
+$fg_measure_times()
+!else
+$fg_measure_columns()
+!endif
+!$w = $fg_grid_width
 !$i = 1
 !while ($i <= $fg_preps)
 !$label = $fg_get("prep_" + $i)
@@ -534,6 +575,89 @@ $fg_set("x_" + $i, $w)
 !$fg_grid_width = $w
 !endprocedure
 
+' Without times: one column for each depth, as wide as its widest text.
+!procedure $fg_measure_columns()
+!local $i = 0
+!local $x = 1
+!while ($i < $fg_columns)
+$fg_set("x_" + $i, $x)
+!$x = $x + $fg_get("width_" + $i)
+!$i = $i + 1
+!endwhile
+!$fg_grid_width = $x
+!endprocedure
+
+' With times: finds the scale at which every text fits, in 1/100 px per minute.
+' The longest step is at most 480 px, so next to it a short step can be wider than its time.
+!function $fg_time_scale()
+!local $scale = 1
+!local $i = 1
+!while ($i <= $fg_nodes)
+!local $id = $fg_get("id_" + $i)
+!if (%variable_exists("$fgv_minutes_" + $id))
+!local $minutes = $fg_get("minutes_" + $id)
+!local $width = $fg_node_width($id)
+!local $needed = ($width * 100 + $minutes - 1) / $minutes
+!$scale = $fg_max($scale, $needed)
+!endif
+!$i = $i + 1
+!endwhile
+!local $limit = 48000 / $fg_longest
+!if ($scale > $limit)
+!return $limit
+!endif
+!return $scale
+!endfunction
+
+' "end_" and "start_" are distances from the right edge. A step ends where the step that uses it
+' starts, so work in parallel ends together, and ingredients wait on the left. Users come after
+' their inputs, so going backwards meets every user first.
+!procedure $fg_measure_times()
+!local $scale = $fg_time_scale()
+!local $widest = 0
+!local $i = $fg_nodes
+!while ($i > 0)
+!local $id = $fg_get("id_" + $i)
+!local $user = $fg_get("user_" + $id)
+!local $end = 0
+!if ($user != "")
+!$end = $fg_get("start_" + $user)
+!endif
+!local $width = $fg_node_width($id)
+!if (%variable_exists("$fgv_minutes_" + $id))
+!local $time_width = $fg_get("minutes_" + $id) * $scale
+!$time_width = ($time_width + 50) / 100
+!$width = $fg_max($width, $time_width)
+!endif
+!local $start = $end + $width
+$fg_set("end_" + $id, $end)
+$fg_set("start_" + $id, $start)
+!$widest = $fg_max($widest, $start)
+!$i = $i - 1
+!endwhile
+!$fg_grid_width = $widest + 1
+!endprocedure
+
+!function $fg_left($id)
+!local $depth = $fg_get("depth_" + $id)
+!if ($depth == 0)
+!return 1
+!endif
+!if ($fg_longest > 0)
+!return $fg_grid_width - $fg_get("start_" + $id)
+!endif
+!return $fg_get("x_" + $depth)
+!endfunction
+
+' A cell stretches right until it touches the step that uses it.
+!function $fg_right($id)
+!local $user = $fg_get("user_" + $id)
+!if ($user == "")
+!return $fg_grid_width
+!endif
+!return $fg_left($user)
+!endfunction
+
 !procedure $fg_draw_preps()
 !local $i = 1
 !$fg_grid_top = 1
@@ -546,19 +670,13 @@ $fg_cell(1, $fg_grid_top, $fg_grid_width, $bottom, $FG_PREP_FILL, $label, "")
 !endwhile
 !endprocedure
 
-' A cell stretches right until it touches the step that uses it.
 !procedure $fg_draw_nodes()
 !local $i = 1
 !while ($i <= $fg_nodes)
 !local $id = $fg_get("id_" + $i)
-!local $user = $fg_get("user_" + $id)
 !local $depth = $fg_get("depth_" + $id)
-!local $x = $fg_get("x_" + $depth)
-!local $right = $fg_grid_width
-!if ($user != "")
-!local $user_depth = $fg_get("depth_" + $user)
-!$right = $fg_get("x_" + $user_depth)
-!endif
+!local $x = $fg_left($id)
+!local $right = $fg_right($id)
 !local $rows = $fg_get("rows_" + $id)
 !local $first = $fg_head($rows, ",")
 !local $row = $fg_get("row_" + $first)

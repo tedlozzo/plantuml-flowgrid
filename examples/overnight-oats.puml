@@ -12,7 +12,7 @@ $ingredient(yogurt, "{50} g plain yogurt")
 $ingredient(berries, "a handful of berries", $note="fresh or frozen")
 
 $step(base, "stir", "oats, chia, milk, yogurt")
-$step(rested, "chill", "base", $note="6 h or overnight")
+$step(rested, "chill", "base", $note="or overnight", $minutes=360)
 $step(bowl, "top", "rested, berries")
 
 $flowgrid()
