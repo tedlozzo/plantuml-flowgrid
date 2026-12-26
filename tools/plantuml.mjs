@@ -1,5 +1,5 @@
 // Runs a pinned, checksum-verified PlantUML jar.
-import { execFileSync, spawnSync } from "node:child_process";
+import { execFile, execFileSync, spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -44,23 +44,32 @@ function fetchJar() {
   return jar;
 }
 
-/** Renders PlantUML files into outDir. Throws if PlantUML reports an error. */
-export function renderFiles(files, outDir, format = "svg") {
-  const args = ["-Djava.awt.headless=true", "-jar", fetchJar(), "-charset", "UTF-8"];
-  const run = spawnSync(findJava(), [...args, `-t${format}`, "-o", outDir, ...files], {
-    encoding: "utf8",
+// Resolved once per process, not once per render.
+let command;
+
+/** Renders PlantUML files into outDir. Rejects if PlantUML reports an error. */
+export async function renderFiles(files, outDir, format = "svg") {
+  command ??= { java: findJava(), jar: fetchJar() };
+  const args = ["-Djava.awt.headless=true", "-jar", command.jar, "-charset", "UTF-8"];
+  await new Promise((resolve, reject) => {
+    execFile(
+      command.java,
+      [...args, `-t${format}`, "-o", outDir, ...files],
+      { maxBuffer: 1 << 26 },
+      (error, stdout, stderr) => {
+        if (!error) return resolve();
+        const log = `${stdout}${stderr}`.replaceAll(/^\tat .*\n/gm, "");
+        reject(new Error(`PlantUML failed:\n${log || error.message}`));
+      },
+    );
   });
-  if (run.status !== 0) {
-    const log = `${run.stdout}${run.stderr}`.replaceAll(/^\tat .*\n/gm, "");
-    throw new Error(`PlantUML failed:\n${log}`);
-  }
 }
 
 /**
  * Renders many diagram bodies in one JVM start. Returns one SVG string per body.
  * `before` is inserted above the !include.
  */
-export function renderBodies(bodies, before = "") {
+export async function renderBodies(bodies, before = "") {
   const dir = mkdtempSync(join(tmpdir(), "flowgrid-"));
   try {
     const files = bodies.map((body, i) => {
@@ -68,7 +77,7 @@ export function renderBodies(bodies, before = "") {
       writeFileSync(file, `@startuml\n${before}\n!include ${LIBRARY}\n${body}\n@enduml\n`);
       return file;
     });
-    renderFiles(files, dir);
+    await renderFiles(files, dir);
     return files.map((file) => readFileSync(file.replace(/puml$/, "svg"), "utf8"));
   } finally {
     rmSync(dir, { recursive: true, force: true });
