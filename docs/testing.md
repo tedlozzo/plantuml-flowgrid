@@ -39,4 +39,5 @@ $flowgrid()`);
 ## Support a new PlantUML version
 
 Add its jar's SHA-256 to `tools/plantuml-versions.json`, set `latest`, and run `npm run check`. CI tests
-the versions listed in `.github/workflows/ci.yml`.
+the versions listed in `.github/workflows/ci.yml`. macOS is tested after each merge to `main`, not on pull
+requests, because GitHub's macOS runners can queue for a long time.
