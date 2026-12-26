@@ -9,8 +9,8 @@ $input(deps, "locked dependencies")
 $input(suite, "test suite")
 $input(notes, "changelog")
 
-$step(build, "build", "src, deps", $note="3 min")
-$step(tested, "test", "build, suite", $note="8 min")
+$step(build, "build", "src, deps", $minutes=3)
+$step(tested, "test", "build, suite", $minutes=8)
 $step(release, "publish", "tested, notes", $note="needs approval")
 
 $flowgrid()

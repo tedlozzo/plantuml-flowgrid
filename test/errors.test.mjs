@@ -17,6 +17,10 @@ const CASES = {
   E07: ['$ingredient(a, "x")\n$source(" ")', "$source needs a text"],
   E08: ['$ingredient(a, "{some} salt")', "'some' is not an amount"],
   E09: ['$ingredient(a, "x")\n$serves(0)', "servings must be whole numbers above 0"],
+  E10: [
+    '$ingredient(a, "x")\n$step(s, "mix", "a", $minutes="1.5")',
+    "step 's' has minutes '1.5'; write a whole number above 0",
+  ],
 };
 
 describe("errors", { concurrency: true }, () => {

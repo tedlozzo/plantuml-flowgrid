@@ -13,10 +13,10 @@ $ingredient(cocoa, "25 g cocoa powder")
 $ingredient(salt, "1/2 tsp salt")
 
 $step(melted, "melt", "choc, butter", $note="low heat")
-$step(batter, "whisk", "melted, sugar, eggs", $note="1 min")
+$step(batter, "whisk", "melted, sugar, eggs", $minutes=1)
 $step(dry, "sift", "flour, cocoa, salt")
 $step(mix, "fold", "batter, dry")
-$step(baked, "bake", "mix", $note="25 min")
+$step(baked, "bake", "mix", $minutes=25)
 
 $flowgrid()
 @enduml

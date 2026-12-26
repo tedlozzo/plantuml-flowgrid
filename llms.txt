@@ -2,7 +2,7 @@
 
 > FlowGrid is a PlantUML library that draws FlowGrid Recipe Notation (FRN): recipes and other processes that turn many inputs into one result, shown as a grid. Rows are ingredients, cells to the right are steps, and a step uses everything directly to its left.
 
-To convert a recipe to FRN: write one `$ingredient` per ingredient, then one `$step` per action in cooking order. List in the third argument the ids that the step uses. An id can be used by one step only. If an ingredient is used twice, write two ingredients with their amounts. Put work without ingredients, such as heating the oven, in `$prep`. Write amounts in braces, such as `{500} g flour`, and add `$serves(4)`, so that `$serves(4, $for=6)` can scale them; never put times or temperatures in braces. Optionally add `$source("address", $qr="https://address")` to show where the recipe comes from. End with `$flowgrid()`.
+To convert a recipe to FRN: write one `$ingredient` per ingredient, then one `$step` per action in cooking order. List in the third argument the ids that the step uses. An id can be used by one step only. If an ingredient is used twice, write two ingredients with their amounts. Put work without ingredients, such as heating the oven, in `$prep`. Write amounts in braces, such as `{500} g flour`, and add `$serves(4)`, so that `$serves(4, $for=6)` can scale them; never put times or temperatures in braces. Give each step its time as `$minutes=10`, which sets the width of its cell; do not repeat the time in `$note`. Optionally add `$source("address", $qr="https://address")` to show where the recipe comes from. End with `$flowgrid()`.
 
 ```plantuml
 @startuml
@@ -12,7 +12,7 @@ $serves(1)
 $ingredient(oats, "{50} g rolled oats")
 $ingredient(milk, "{150} ml milk")
 $ingredient(berries, "a handful of berries")
-$step(soaked, "stir and chill", "oats, milk", $note="6 h")
+$step(soaked, "stir and chill", "oats, milk", $minutes=360)
 $step(bowl, "top", "soaked, berries")
 $flowgrid()
 @enduml

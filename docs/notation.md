@@ -18,7 +18,7 @@ grid. This page defines how to read a grid and how to write one.
 | Cells above each other with no shared step yet | Can be done in parallel |
 | Last cell on the right | The finished result |
 
-Column width only fits the text. It does not show duration.
+When steps have `$minutes`, the width shows time. See [Show time](#show-time).
 
 ## Write a grid
 
@@ -39,13 +39,13 @@ $flowgrid()
 | --- | --- |
 | `$ingredient(id, "label", $note="...")` | Adds a row. |
 | `$input(id, "label", $note="...")` | The same, for processes that are not recipes. |
-| `$step(id, "label", "id, id", $note="...")` | Adds a step that uses earlier ingredients or steps. |
+| `$step(id, "label", "id, id", $note="...", $minutes=10)` | Adds a step that uses earlier ingredients or steps. |
 | `$prep("label")` | Adds a full-width row at the top. |
 | `$serves(4, $for=6)` | Shows the servings and scales the amounts in braces. `$for` is optional. |
 | `$source("label", $qr="https://...")` | Adds a full-width row at the bottom, and optionally a QR code. |
 | `$flowgrid()` | Draws the grid. Call it once, last. |
 
-`$note` is optional. `\n` in a label or note starts a new line.
+`$note` and `$minutes` are optional. `\n` in a label or note starts a new line.
 
 ### Rules
 
@@ -74,6 +74,30 @@ $flowgrid()
 
 FRN cannot show loops, conditions, or a prepared mixture that is split between two later steps. For a
 split mixture, draw two grids.
+
+## Show time
+
+Give steps their `$minutes`. A step of 45 minutes is then three times as wide as one of 15:
+
+```plantuml
+@startuml
+!include https://raw.githubusercontent.com/tedlozzo/plantuml-flowgrid/main/src/flowgrid.puml
+$ingredient(sauce, "tomato sauce")
+$ingredient(pasta, "spaghetti")
+$step(simmered, "simmer", "sauce", $note="low heat", $minutes=45)
+$step(cooked, "boil", "pasta", $minutes=10)
+$step(served, "toss", "simmered, cooked")
+$flowgrid()
+@enduml
+```
+
+- Steps in parallel end together. The start of a shorter step shows when to begin it: here, the pasta
+  goes in 10 minutes before the sauce is done.
+- The time is written in the cell, before the note. Whole hours are written as hours, such as `6 h`.
+- A step without `$minutes` is as wide as its text, and so shows no time.
+- The longest step has a maximum width, about 60 letters. Next to it, a very short step can be wider than its time,
+  because its text has to fit.
+- Minutes do not change with `$for`.
 
 ## Scale a recipe
 
@@ -128,13 +152,15 @@ Set these variables above the `!include`:
 
 ## Other languages
 
-Labels can be in any language. `$serves` writes two English phrases, which you can replace above the
+Labels can be in any language. The library writes a few English words, which you can replace above the
 `!include`. `#` stands for the number:
 
 | Variable | Default |
 | --- | --- |
 | `$FG_SERVES_WORDS` | `Serves #` |
 | `$FG_ORIGINAL_WORDS` | `(original recipe serves #)` |
+| `$FG_MINUTES_WORDS` | `# min` |
+| `$FG_HOURS_WORDS` | `# h` |
 
 Grids always run from left to right.
 
@@ -153,3 +179,4 @@ When the input is wrong, the diagram is replaced by a red box that lists every p
 | E07 | Empty source | Give `$source` a text. |
 | E08 | Text in braces is not an amount | Write a number, such as `{500}`, `{1.5}` or `{1 1/2}`. |
 | E09 | Invalid servings | Use whole numbers above 0. |
+| E10 | Invalid minutes | Use a whole number above 0. |
