@@ -1,8 +1,8 @@
 Closes #
 
-**What changes for users**
+## What changes for users
 
-**How I checked it**
+## How I checked it
 
 - [ ] `npm run check` passes
 - [ ] A test covers the change
