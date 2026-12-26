@@ -1,0 +1,18 @@
+@startuml overnight-oats
+!$FG_INPUT_FILL = "#F3F8EC"
+!$FG_STEP_FILL = "#DCEBCB"
+!include ../src/flowgrid.puml
+title Overnight oats
+
+$ingredient(oats, "50 g rolled oats")
+$ingredient(chia, "1 tbsp chia seeds")
+$ingredient(milk, "150 ml milk")
+$ingredient(yogurt, "50 g plain yogurt")
+$ingredient(berries, "a handful of berries", $note="fresh or frozen")
+
+$step(base, "stir", "oats, chia, milk, yogurt")
+$step(rested, "chill", "base", $note="6 h or overnight")
+$step(bowl, "top", "rested, berries")
+
+$flowgrid()
+@enduml
