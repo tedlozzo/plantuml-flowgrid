@@ -1,0 +1,26 @@
+name: Bug
+description: A diagram is wrong or does not render
+labels: [bug]
+body:
+  - type: textarea
+    id: source
+    attributes:
+      label: Diagram source
+      description: The smallest diagram that shows the problem.
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: behavior
+    attributes:
+      label: What happened, and what did you expect?
+      description: A screenshot helps.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: PlantUML version and editor
+      placeholder: 1.2026.10, VS Code
+    validations:
+      required: true
