@@ -1,6 +1,6 @@
 // Random process trees must always give a gapless grid of rectangles with readable text.
 import assert from "node:assert/strict";
-import { test } from "node:test";
+import { describe, test } from "node:test";
 import { renderBodies } from "../tools/plantuml.mjs";
 import { near, parseGrid } from "./grid.mjs";
 
@@ -53,33 +53,35 @@ function randomDiagram(random) {
 
 const area = (c) => (c.right - c.left) * (c.bottom - c.top);
 
-test(`${DIAGRAMS} random diagrams tile their rectangle (seed ${SEED})`, () => {
-  const random = randomSource(SEED);
-  const diagrams = Array.from({ length: DIAGRAMS }, () => randomDiagram(random));
-  renderBodies(diagrams.map((d) => d.body)).forEach((svg, i) => {
-    const { body, nodes } = diagrams[i];
-    const cells = parseGrid(svg);
-    assert.equal(cells.length, nodes, body);
+describe("random diagrams", { concurrency: true }, () => {
+  test(`${DIAGRAMS} random diagrams tile their rectangle (seed ${SEED})`, async () => {
+    const random = randomSource(SEED);
+    const diagrams = Array.from({ length: DIAGRAMS }, () => randomDiagram(random));
+    (await renderBodies(diagrams.map((d) => d.body))).forEach((svg, i) => {
+      const { body, nodes } = diagrams[i];
+      const cells = parseGrid(svg);
+      assert.equal(cells.length, nodes, body);
 
-    const frame = {
-      left: Math.min(...cells.map((c) => c.left)),
-      right: Math.max(...cells.map((c) => c.right)),
-      top: Math.min(...cells.map((c) => c.top)),
-      bottom: Math.max(...cells.map((c) => c.bottom)),
-    };
-    const covered = cells.reduce((sum, c) => sum + area(c), 0);
-    assert.ok(Math.abs(covered / area(frame) - 1) < 0.001, `gap or overlap in:\n${body}`);
+      const frame = {
+        left: Math.min(...cells.map((c) => c.left)),
+        right: Math.max(...cells.map((c) => c.right)),
+        top: Math.min(...cells.map((c) => c.top)),
+        bottom: Math.max(...cells.map((c) => c.bottom)),
+      };
+      const covered = cells.reduce((sum, c) => sum + area(c), 0);
+      assert.ok(Math.abs(covered / area(frame) - 1) < 0.001, `gap or overlap in:\n${body}`);
 
-    cells.forEach((a, j) => {
-      for (const b of cells.slice(j + 1)) {
-        const x = Math.min(a.right, b.right) - Math.max(a.left, b.left);
-        const y = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
-        assert.ok(x <= 0 || y <= 0 || near(x, 0) || near(y, 0), `overlap in:\n${body}`);
-      }
-      assert.ok(a.texts.length > 0, `cell without text in:\n${body}`);
-      for (const t of a.texts) {
-        assert.ok(t.right <= a.right, `"${t.text}" overflows its cell in:\n${body}`);
-      }
+      cells.forEach((a, j) => {
+        for (const b of cells.slice(j + 1)) {
+          const x = Math.min(a.right, b.right) - Math.max(a.left, b.left);
+          const y = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
+          assert.ok(x <= 0 || y <= 0 || near(x, 0) || near(y, 0), `overlap in:\n${body}`);
+        }
+        assert.ok(a.texts.length > 0, `cell without text in:\n${body}`);
+        for (const t of a.texts) {
+          assert.ok(t.right <= a.right, `"${t.text}" overflows its cell in:\n${body}`);
+        }
+      });
     });
   });
 });

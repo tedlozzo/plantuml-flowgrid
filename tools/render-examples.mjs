@@ -5,7 +5,7 @@ import { ROOT, renderFiles } from "./plantuml.mjs";
 
 const dir = join(ROOT, "examples");
 const files = readdirSync(dir).filter((name) => name.endsWith(".puml"));
-renderFiles(
+await renderFiles(
   files.map((name) => join(dir, name)),
   join(ROOT, "docs", "images"),
 );

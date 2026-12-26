@@ -35,6 +35,11 @@ Needs Node 22 and a JDK. The PlantUML jar is downloaded and checksum-verified au
   test. Never draw a partial grid.
 - Use only what works in the oldest version in `tools/plantuml-versions.json`.
 
+## Speed
+
+- Run independent commands, tests and CI jobs at the same time. Keep pull request CI under a minute.
+- Never make CI faster by checking less.
+
 More detail: [docs/architecture.md](docs/architecture.md) and [docs/testing.md](docs/testing.md).
 
 ## Boundaries
